@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -201,11 +201,11 @@
 
     <!-- Hero Section with Ambient Glow & Floating Badges (Inspired by Reference) -->
     <div class="ambient-glow relative pt-6 pb-2">
-        <!-- Top Leaderboard Ad Slot (Adsterra 728x90 / 320x50 Responsive) -->
+        <!-- Top Leaderboard Ad Slot (Adsterra 728x90 Desktop / 320x50 Mobile Responsive) -->
         <div class="max-w-6xl mx-auto w-full px-4 mb-6">
-            <div class="w-full bg-[#121620]/80 border border-dashed border-white/15 rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[82px]">
-                <span class="text-[10px] uppercase tracking-widest text-amber-500/80 font-semibold mb-0.5">Advertisement Space</span>
-                <p class="text-xs text-slate-400">Paste your <strong class="text-slate-200">Adsterra 728x90 (Desktop) / 320x50 (Mobile) Banner Script</strong> here</p>
+            <div id="top-ad-slot" class="w-full bg-[#121620]/80 border border-white/10 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center min-h-[70px] overflow-hidden">
+                <span class="text-[9px] uppercase tracking-widest text-slate-500 font-semibold mb-1">Advertisement</span>
+                <div id="top-banner-container" class="flex items-center justify-center w-full overflow-x-auto"></div>
             </div>
         </div>
 
@@ -1050,12 +1050,20 @@
 
             <!-- Right Column (1/3 width on Desktop): Sidebar Ad & Platform Specs -->
             <aside class="space-y-6">
-                <!-- Medium Rectangle Ad Slot (Adsterra 300x250 / Native Banner) -->
-                <div class="loren-card rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[270px] border-dashed border-white/15">
-                    <span class="text-[10px] uppercase tracking-widest text-amber-500/80 font-semibold mb-1">Sponsored Space</span>
-                    <div class="w-full h-56 rounded-xl bg-[#0b0e14] border border-white/5 flex flex-col items-center justify-center p-4">
-                        <i class="fa-solid fa-rectangle-ad text-2xl text-slate-600 mb-2"></i>
-                        <p class="text-xs text-slate-400">Paste your <strong class="text-slate-200">Adsterra 300x250 or Native Banner</strong> code here</p>
+                <!-- Medium Rectangle Ad Slot (Adsterra 300x250) -->
+                <div class="loren-card rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[280px] border-white/10">
+                    <span class="text-[9px] uppercase tracking-widest text-slate-500 font-semibold mb-1.5">Advertisement</span>
+                    <div id="sidebar-300x250-container" class="flex items-center justify-center w-full overflow-hidden rounded-xl">
+                        <script>
+                            atOptions = {
+                                'key' : '187cac343fb5bcac09e88a0ec8924771',
+                                'format' : 'iframe',
+                                'height' : 250,
+                                'width' : 300,
+                                'params' : {}
+                            };
+                        </script>
+                        <script src="https://www.highperformanceformat.com/187cac343fb5bcac09e88a0ec8924771/invoke.js"></script>
                     </div>
                 </div>
 
@@ -1082,6 +1090,13 @@
                     </ul>
                 </div>
             </aside>
+        </div>
+
+        <!-- Adsterra Native Banner Section -->
+        <div class="mt-8 bg-[#121620]/70 border border-white/10 rounded-2xl p-4">
+            <span class="block text-[9px] uppercase tracking-widest text-slate-500 font-semibold mb-2 text-center">Sponsored Recommendations</span>
+            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/3a53371f25e1a4124a6c49feaa635b04"></script>
+            <div id="container-3a53371f25e1a4124a6c49feaa635b04"></div>
         </div>
 
         <!-- Bottom Feature Grid: All-in-One Browser Toolkit -->
@@ -1304,9 +1319,49 @@
     <!-- Application Logic -->
     <script>
         // =========================================================================
-        // 0. ADSTERRA DIRECT LINK MONETIZATION HOOK & TOAST HELPER
+        // 0. ADSTERRA DIRECT LINK MONETIZATION HOOK & RESPONSIVE BANNER LOADER
         // =========================================================================
-        const ADSTERRA_DIRECT_LINK = ""; // Paste your Adsterra Direct Link URL here
+        const ADSTERRA_DIRECT_LINK = "https://araplhn.org/4/b9e0b2a69c09589074689dbb69b9cbf4";
+
+        // Load responsive top banner (728x90 on Desktop, 320x50 on Smartphone)
+        (function loadResponsiveTopBanner() {
+            const container = document.getElementById('top-banner-container');
+            if (!container) return;
+            const isDesktop = window.innerWidth >= 768;
+            const adKey = isDesktop ? '6de0c9045cffc2b4f4594911ed981f66' : '435f23691357110a3cdecb21998ed71b';
+            const adWidth = isDesktop ? 728 : 320;
+            const adHeight = isDesktop ? 90 : 50;
+
+            const iframe = document.createElement('iframe');
+            iframe.width = adWidth;
+            iframe.height = adHeight;
+            iframe.frameBorder = '0';
+            iframe.scrolling = 'no';
+            iframe.style.border = 'none';
+            iframe.style.maxWidth = '100%';
+            container.appendChild(iframe);
+
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(`
+                <!DOCTYPE html>
+                <html>
+                <body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;">
+                    <script>
+                        atOptions = {
+                            'key' : '${adKey}',
+                            'format' : 'iframe',
+                            'height' : ${adHeight},
+                            'width' : ${adWidth},
+                            'params' : {}
+                        };
+                    <\/script>
+                    <script src="https://www.highperformanceformat.com/${adKey}/invoke.js"><\/script>
+                </body>
+                </html>
+            `);
+            doc.close();
+        })();
 
         function triggerMonetizationHook(actionLabel) {
             if (ADSTERRA_DIRECT_LINK && ADSTERRA_DIRECT_LINK.startsWith('http')) {
@@ -2534,5 +2589,9 @@
             document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
         });
     </script>
+
+    <!-- Adsterra SocialBar & Popunder Scripts -->
+    <script data-cfasync="false" src="https://bauval.org/14/5671a399ef73aeb255c816265038d73b"></script>
+    <script data-cfasync="false" src="https://abscloud.org/1/c23e9cec03032a5f1df27a00341be616"></script>
 </body>
-</html>
+                                </html>
