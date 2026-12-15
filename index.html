@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LorenKit — Free Fast Online Micro-Tools (12+ Browser Utilities)</title>
+    <meta name="description" content="LorenKit free online micro-tools: Compress images, resize photos, merge PDF, download YouTube thumbnails, generate fancy fonts, QR codes, and more locally.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- QRious Library for Client-Side QR Code Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    
+    <!-- jsPDF Library for Client-Side Image to PDF Conversion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #0b0e14;
+            --bg-card: #121620;
+            --bg-card-hover: #171c28;
+            --accent-amber: #f59e0b;
+            --accent-orange: #ea580c;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Ambient Glowing Background Orb */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, rgba(234, 88, 12, 0.05) 40%, rgba(11, 14, 20, 0) 75%);
+        }
+
+        /* Card Glow & Hover Motion */
+        .loren-card {
+            background: linear-gradient(145deg, rgba(22, 27, 38, 0.92), rgba(15, 19, 28, 0.96));
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .loren-card:hover {
+            border-color: rgba(245, 158, 11, 0.35);
+            box-shadow: 0 15px 35px -10px rgba(245, 158, 11, 0.12);
+        }
+
+        /* Floating Pill Motion */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: floatSlow 4.5s ease-in-out 1.5s infinite;
+        }
+
+        /* Smooth Panel Reveal Motion */
+        .tool-panel {
+            animation: panelSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes panelSlideUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Primary Amber Gradient Button */
+        .btn-amber-glow {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #0b0e14;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.25s ease;
+        }
+        .btn-amber-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);
+            filter: brightness(1.06);
+        }
+        .btn-amber-glow:active {
+            transform: translateY(0);
+        }
+
+        /* Hide horizontal scrollbar on mobile tab strip while allowing smooth swipe */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Custom dark scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262e40;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#161b26] border border-amber-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-semibold">
+            <i class="fa-solid fa-circle-check text-amber-400 text-base"></i>
+            <span id="toast-message">Action completed!</span>
+        </div>
+    </div>
+
+    <!-- Header / Navigation (Glassmorphism Dark Header - Clean & Compact) -->
+    <header class="bg-[#0b0e14]/85 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-bolt text-base font-bold"></i>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-display font-extrabold text-xl tracking-tight text-white">LOREN<span class="text-amber-500">KIT</span></span>
+                </div>
+            </a>
+
+            <!-- Clean Compact Navigation -->
+            <nav class="flex items-center gap-2 sm:gap-4">
+                <a href="#toolkit-grid" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-amber-400 transition px-3 py-2 rounded-lg hover:bg-white/5">
+                    <i class="fa-solid fa-grid-2 text-amber-400"></i>
+                    <span>All 12 Tools</span>
+                </a>
+
+                <!-- Quick Jump Dropdown -->
+                <div class="relative">
+                    <select id="header-tool-select" onchange="if(this.value) switchTool(this.value)" aria-label="Quick switch tool" class="appearance-none bg-[#161b26] border border-white/15 hover:border-amber-500/40 text-xs font-semibold text-slate-200 rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:border-amber-500 cursor-pointer">
+                        <option value="compressor">Jump to Tool...</option>
+                        <optgroup label="Image & Media">
+                            <option value="compressor">Image Compressor</option>
+                            <option value="resizer">Image Resizer & Crop</option>
+                            <option value="img2pdf">Image to PDF</option>
+                            <option value="ytthumb">YT Thumbnail</option>
+                        </optgroup>
+                        <optgroup label="Social & Text">
+                            <option value="walink">WhatsApp Link Maker</option>
+                            <option value="fonts">Fancy Fonts</option>
+                            <option value="nickname">Game Nickname Gen</option>
+                            <option value="hashtags">Hashtag & Caption Gen</option>
+                            <option value="qrcode">QR Code Maker</option>
+                            <option value="wordcounter">Word Counter</option>
+                        </optgroup>
+                        <optgroup label="Business & Dev">
+                            <option value="invoice">Invoice PDF Maker</option>
+                            <option value="calculators">Age, BMI & % Calc</option>
+                            <option value="colorpicker">Color Picker</option>
+                            <option value="password">Password Generator</option>
+                            <option value="json">JSON Formatter</option>
+                            <option value="base64">Base64 Encoder</option>
+                        </optgroup>
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-amber-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <span class="hidden md:inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full text-[11px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>100% Private</span>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section with Ambient Glow & Floating Badges (Inspired by Reference) -->
+    <div class="ambient-glow relative pt-6 pb-2">
+        <!-- Top Leaderboard Ad Slot (Adsterra 728x90 / 320x50 Responsive) -->
+        <div class="max-w-6xl mx-auto w-full px-4 mb-6">
+            <div class="w-full bg-[#121620]/80 border border-dashed border-white/15 rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[82px]">
+                <span class="text-[10px] uppercase tracking-widest text-amber-500/80 font-semibold mb-0.5">Advertisement Space</span>
+                <p class="text-xs text-slate-400">Paste your <strong class="text-slate-200">Adsterra 728x90 (Desktop) / 320x50 (Mobile) Banner Script</strong> here</p>
+            </div>
+        </div>
+
+        <!-- Hero Title & Floating Tech Badges -->
+        <div class="max-w-4xl mx-auto px-4 text-center relative">
+            <!-- Decorative Floating Badges (Visible on Tablet/Desktop) -->
+            <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#161b26] border border-white/10 text-xs font-medium text-slate-300 shadow-xl absolute -left-8 top-2 animate-float">
+                <i class="fa-solid fa-shield-halved text-amber-400"></i> Zero Upload
+            </div>
+            <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#161b26] border border-white/10 text-xs font-medium text-slate-300 shadow-xl absolute -right-8 top-6 animate-float-delayed">
+                <i class="fa-solid fa-gauge-high text-emerald-400"></i> Instant Speed
+            </div>
+
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400 mb-2">
+                <span class="w-5 h-[1px] bg-amber-500"></span>
+                <span>Next-Gen Web Utilities</span>
+                <span class="w-5 h-[1px] bg-amber-500"></span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-3 leading-tight">
+                Smart Tools for <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">Digital Creators</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+                Compress images, generate stylish social fonts, create custom QR codes, and analyze text directly in your browser.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 py-5">
+
+        <!-- Category Filter & Quick Search Bar -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="category-filters">
+                <button onclick="filterToolTabs('all')" data-cat="all" class="cat-pill active px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0 transition">All (16)</button>
+                <button onclick="filterToolTabs('media')" data-cat="media" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121620] text-slate-400 hover:text-white border border-white/10 shrink-0 transition">Image & Media</button>
+                <button onclick="filterToolTabs('social')" data-cat="social" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121620] text-slate-400 hover:text-white border border-white/10 shrink-0 transition">Social & Gaming</button>
+                <button onclick="filterToolTabs('dev')" data-cat="dev" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121620] text-slate-400 hover:text-white border border-white/10 shrink-0 transition">Business & Calc</button>
+            </div>
+
+            <div class="relative sm:w-56">
+                <i class="fa-solid fa-magnifying-glass text-xs text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="tool-search-input" oninput="searchToolTabs(this.value)" placeholder="Filter tools..." class="w-full bg-[#121620] border border-white/10 focus:border-amber-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+            </div>
+        </div>
+
+        <!-- Clean Single-Row Scrollable Tool Strip (No Clutter) -->
+        <div id="tool-tabs-strip" class="flex items-center gap-2 mb-6 overflow-x-auto no-scrollbar pb-1.5 snap-x" role="tablist">
+            <button onclick="switchTool('compressor')" id="tab-compressor" data-category="media" class="tool-tab active snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all btn-amber-glow">
+                <i class="fa-regular fa-image"></i>
+                <span>Compressor</span>
+            </button>
+            <button onclick="switchTool('resizer')" id="tab-resizer" data-category="media" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-crop-simple text-amber-400"></i>
+                <span>Resizer</span>
+            </button>
+            <button onclick="switchTool('img2pdf')" id="tab-img2pdf" data-category="media" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-file-pdf text-amber-400"></i>
+                <span>Img to PDF</span>
+            </button>
+            <button onclick="switchTool('ytthumb')" id="tab-ytthumb" data-category="media" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-brands fa-youtube text-amber-400"></i>
+                <span>YT Thumb</span>
+            </button>
+            <button onclick="switchTool('walink')" id="tab-walink" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-brands fa-whatsapp text-amber-400"></i>
+                <span>WA Link</span>
+            </button>
+            <button onclick="switchTool('fonts')" id="tab-fonts" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                <span>Fancy Fonts</span>
+            </button>
+            <button onclick="switchTool('nickname')" id="tab-nickname" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-gamepad text-amber-400"></i>
+                <span>Nicknames</span>
+            </button>
+            <button onclick="switchTool('hashtags')" id="tab-hashtags" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-hashtag text-amber-400"></i>
+                <span>Hashtags</span>
+            </button>
+            <button onclick="switchTool('invoice')" id="tab-invoice" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i>
+                <span>Invoice PDF</span>
+            </button>
+            <button onclick="switchTool('calculators')" id="tab-calculators" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-calculator text-amber-400"></i>
+                <span>Age & BMI Calc</span>
+            </button>
+            <button onclick="switchTool('qrcode')" id="tab-qrcode" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-qrcode text-amber-400"></i>
+                <span>QR Maker</span>
+            </button>
+            <button onclick="switchTool('wordcounter')" id="tab-wordcounter" data-category="social" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-align-left text-amber-400"></i>
+                <span>Word Counter</span>
+            </button>
+            <button onclick="switchTool('colorpicker')" id="tab-colorpicker" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-palette text-amber-400"></i>
+                <span>Color Picker</span>
+            </button>
+            <button onclick="switchTool('password')" id="tab-password" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-key text-amber-400"></i>
+                <span>Password</span>
+            </button>
+            <button onclick="switchTool('json')" id="tab-json" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-code text-amber-400"></i>
+                <span>JSON Format</span>
+            </button>
+            <button onclick="switchTool('base64')" id="tab-base64" data-category="dev" class="tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all">
+                <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                <span>Base64</span>
+            </button>
+        </div>
+
+        <!-- Main Workspace Grid (Left: Active Tool Card | Right: Sidebar Ad & Stats) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            
+            <!-- Left Column (2/3 width on Desktop): Active Tool Container -->
+            <div class="lg:col-span-2 loren-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+                <!-- Subtle top-right corner glow inside card -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- ========================================== -->
+                <!-- TOOL 1: IMAGE COMPRESSOR & CONVERTER       -->
+                <!-- ========================================== -->
+                <section id="panel-compressor" class="tool-panel">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Image Compressor & Converter</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Shrink JPG, PNG, or WebP file size up to 80% locally.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <i class="fa-solid fa-fire text-[10px]"></i> Most Popular
+                        </span>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div id="dropzone" class="border-2 border-dashed border-amber-500/30 hover:border-amber-400 bg-[#0b0e14]/70 hover:bg-amber-500/5 rounded-2xl p-7 sm:p-10 text-center cursor-pointer transition-all group">
+                        <input type="file" id="image-input" accept="image/jpeg, image/png, image/webp" class="hidden">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3.5 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                        </div>
+                        <p class="font-bold text-white text-sm sm:text-base mb-1">Tap to select an image or drag & drop</p>
+                        <p class="text-xs text-slate-400">Supports JPG, PNG, WEBP • 100% Private Browser Processing</p>
+                    </div>
+
+                    <!-- Compression Controls & Result -->
+                    <div id="compressor-workspace" class="hidden mt-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#0b0e14] p-4 rounded-xl border border-white/10">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-300 mb-2">
+                                    <label for="quality-slider">Compression Quality</label>
+                                    <span id="quality-value" class="text-amber-400 font-bold">75%</span>
+                                </div>
+                                <input type="range" id="quality-slider" min="10" max="95" value="75" class="w-full accent-amber-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <label for="output-format" class="block text-xs font-semibold text-slate-300 mb-1.5">Output Format</label>
+                                <select id="output-format" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-amber-500">
+                                    <option value="image/jpeg">JPEG (Best for Photos)</option>
+                                    <option value="image/webp" selected>WEBP (Smallest File Size)</option>
+                                    <option value="image/png">PNG (Lossless)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Before & After Comparison Stats -->
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+                            <div class="p-3 rounded-xl bg-[#0b0e14] border border-white/10">
+                                <span class="block text-[10px] sm:text-[11px] uppercase font-semibold text-slate-400">Original</span>
+                                <span id="original-size" class="text-xs sm:text-base font-bold text-slate-200">0 KB</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                                <span class="block text-[10px] sm:text-[11px] uppercase font-semibold text-emerald-400">Compressed</span>
+                                <span id="compressed-size" class="text-xs sm:text-base font-bold text-emerald-300">0 KB</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                                <span class="block text-[10px] sm:text-[11px] uppercase font-semibold text-amber-400">Saved</span>
+                                <span id="saved-percent" class="text-xs sm:text-base font-bold text-amber-300">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Preview Image -->
+                        <div class="rounded-xl overflow-hidden border border-white/10 bg-[#0b0e14] flex items-center justify-center max-h-64 p-2">
+                            <img id="image-preview" src="" alt="Compressed Preview" class="max-h-60 w-auto object-contain rounded-lg">
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <a id="download-image-btn" href="#" download="compressed-lorenkit.webp" onclick="triggerMonetizationHook('Image Download')" class="flex-1 btn-amber-glow font-bold py-3.5 px-5 rounded-xl text-center text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Download Compressed Image</span>
+                            </a>
+                            <button onclick="resetCompressor()" class="px-5 py-3.5 rounded-xl border border-white/15 text-slate-300 hover:bg-white/5 font-semibold text-sm transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 7: IMAGE TO PDF CONVERTER             -->
+                <!-- ========================================== -->
+                <section id="panel-img2pdf" class="tool-panel hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Image to PDF Converter</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Combine one or multiple JPG/PNG photos into a clean PDF document locally.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <i class="fa-solid fa-file-pdf text-[10px]"></i> Multi-Page PDF
+                        </span>
+                    </div>
+
+                    <div id="pdf-dropzone" class="border-2 border-dashed border-amber-500/30 hover:border-amber-400 bg-[#0b0e14]/70 hover:bg-amber-500/5 rounded-2xl p-7 text-center cursor-pointer transition-all group">
+                        <input type="file" id="pdf-image-input" accept="image/jpeg, image/png, image/webp" multiple class="hidden">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-images text-xl"></i>
+                        </div>
+                        <p class="font-bold text-white text-sm sm:text-base mb-1">Tap to select images (1 or more)</p>
+                        <p class="text-xs text-slate-400">Supports batch selection • Instant offline PDF creation</p>
+                    </div>
+
+                    <div id="pdf-workspace" class="hidden mt-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0b0e14] p-3.5 rounded-xl border border-white/10">
+                            <div>
+                                <label for="pdf-orientation" class="block text-xs font-semibold text-slate-300 mb-1">Page Orientation</label>
+                                <select id="pdf-orientation" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-amber-500">
+                                    <option value="p" selected>Portrait (Vertical A4)</option>
+                                    <option value="l">Landscape (Horizontal A4)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pdf-margin" class="block text-xs font-semibold text-slate-300 mb-1">Page Margin</label>
+                                <select id="pdf-margin" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-amber-500">
+                                    <option value="10" selected>Standard Margin (10mm)</option>
+                                    <option value="0">Full Bleed (No Margin)</option>
+                                    <option value="20">Wide Margin (20mm)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Selected Thumbnails Preview -->
+                        <div id="pdf-preview-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto p-1"></div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="generateAndDownloadPDF()" class="flex-1 btn-amber-glow font-bold py-3.5 px-5 rounded-xl text-center text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Convert & Download PDF</span>
+                            </button>
+                            <button onclick="resetPDFTool()" class="px-5 py-3.5 rounded-xl border border-white/15 text-slate-300 hover:bg-white/5 font-semibold text-sm transition">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 2: YOUTUBE THUMBNAIL DOWNLOADER       -->
+                <!-- ========================================== -->
+                <section id="panel-ytthumb" class="tool-panel hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">YouTube Thumbnail Downloader</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Extract & download HD (1080p), SD, and HQ thumbnails from any YouTube video or Short.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            <i class="fa-brands fa-youtube text-[10px]"></i> HD / 4K Ready
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 mb-5">
+                        <input type="text" id="yt-url-input" placeholder="Paste YouTube Video or Shorts URL here..." class="flex-1 bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        <button onclick="fetchYTThumbnail()" class="btn-amber-glow font-bold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Get Thumbnail</span>
+                        </button>
+                    </div>
+
+                    <div id="yt-result-container" class="space-y-4">
+                        <!-- Thumbnail results populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 3: FANCY FONT GENERATOR               -->
+                <!-- ========================================== -->
+                <section id="panel-fonts" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Fancy Unicode Font Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Type your name or bio below and tap copy to use on Instagram, TikTok, Discord, or games.</p>
+                    </div>
+
+                    <div class="mb-5">
+                        <input type="text" id="font-input" value="LorenKit Creator" placeholder="Type something cool here..." class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div id="font-results" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Font styles populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 4: CUSTOM QR CODE MAKER               -->
+                <!-- ========================================== -->
+                <section id="panel-qrcode" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Custom QR Code Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Turn any website link, Wi-Fi text, or contact info into a high-resolution PNG QR code.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="qr-text" class="block text-xs font-semibold text-slate-300 mb-1.5">URL or Text Content</label>
+                                <input type="text" id="qr-text" value="https://lorenkit.com" placeholder="Enter link or text..." class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-[#0b0e14] p-3 rounded-xl border border-white/10">
+                                    <label for="qr-color" class="block text-[11px] font-semibold text-slate-400 mb-1.5">QR Foreground</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="qr-color" value="#0f172a" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
+                                        <span class="text-xs font-mono text-slate-300">Dark</span>
+                                    </div>
+                                </div>
+                                <div class="bg-[#0b0e14] p-3 rounded-xl border border-white/10">
+                                    <label for="qr-bg" class="block text-[11px] font-semibold text-slate-400 mb-1.5">Background</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="qr-bg" value="#ffffff" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
+                                        <span class="text-xs font-mono text-slate-300">Light</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="downloadQRCode()" class="w-full btn-amber-glow font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Download QR Code (PNG)</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-center bg-[#0b0e14] border border-white/10 rounded-2xl p-6">
+                            <div class="bg-white p-3 rounded-xl shadow-lg">
+                                <canvas id="qr-canvas"></canvas>
+                            </div>
+                            <span class="text-[11px] text-slate-400 mt-3">Scan with any smartphone camera</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 8: COLOR PICKER & PALETTE GENERATOR   -->
+                <!-- ========================================== -->
+                <section id="panel-colorpicker" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Color Picker & Palette Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Pick any color to copy HEX, RGB, HSL codes and generate matching shades instantly.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-[#0b0e14] p-4 rounded-2xl border border-white/10 mb-5">
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="main-color-input" value="#f59e0b" oninput="updateColorTool(this.value)" class="w-16 h-16 rounded-xl border-2 border-white/15 cursor-pointer bg-transparent shrink-0">
+                            <div>
+                                <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Selected Color</span>
+                                <input type="text" id="hex-text-input" value="#F59E0B" maxlength="7" oninput="handleHexTyping(this.value)" class="mt-1 w-28 bg-[#161b26] border border-white/15 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button onclick="copyColorFormat('hex')" class="p-3 rounded-xl bg-[#161b26] hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 text-left transition group">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">HEX Code</span>
+                                <span id="color-val-hex" class="text-xs font-mono font-bold text-white group-hover:text-amber-400">#F59E0B</span>
+                            </button>
+                            <button onclick="copyColorFormat('rgb')" class="p-3 rounded-xl bg-[#161b26] hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 text-left transition group">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">RGB Value</span>
+                                <span id="color-val-rgb" class="text-xs font-mono font-bold text-white group-hover:text-amber-400">rgb(245, 158, 11)</span>
+                            </button>
+                            <button onclick="copyColorFormat('hsl')" class="p-3 rounded-xl bg-[#161b26] hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 text-left transition group">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">HSL Value</span>
+                                <span id="color-val-hsl" class="text-xs font-mono font-bold text-white group-hover:text-amber-400">hsl(38, 92%, 50%)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Generated Shades & Tints (Tap to Copy)</span>
+                        <div id="color-palette-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 5: STRONG PASSWORD GENERATOR          -->
+                <!-- ========================================== -->
+                <section id="panel-password" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Strong Password Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Generate cryptographically secure passwords offline in your browser.</p>
+                    </div>
+
+                    <!-- Output Display -->
+                    <div class="flex items-center gap-2 bg-[#0b0e14] border border-white/15 rounded-xl p-2 mb-3">
+                        <input type="text" id="generated-password" readonly class="w-full bg-transparent px-3 py-2 font-mono text-base sm:text-lg font-bold text-amber-400 focus:outline-none">
+                        <button onclick="generatePassword()" title="Regenerate" class="p-3 rounded-lg bg-[#161b26] hover:bg-white/10 text-slate-300 transition">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                        <button onclick="copyPassword()" class="btn-amber-glow font-bold px-4 py-2.5 rounded-lg text-xs sm:text-sm shrink-0">
+                            Copy
+                        </button>
+                    </div>
+
+                    <!-- Strength Meter -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-400">Security Strength</span>
+                            <span id="pw-strength-label" class="text-emerald-400">Very Strong</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#0b0e14] rounded-full overflow-hidden">
+                            <div id="pw-strength-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-300 mb-2">
+                                <label for="pw-length">Password Length</label>
+                                <span id="pw-length-val" class="text-amber-400 font-bold">16 Characters</span>
+                            </div>
+                            <input type="range" id="pw-length" min="6" max="32" value="16" oninput="generatePassword()" class="w-full accent-amber-500 cursor-pointer">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-medium text-slate-300">
+                            <label class="flex items-center gap-2 bg-[#161b26] p-2.5 rounded-lg border border-white/10 cursor-pointer">
+                                <input type="checkbox" id="pw-upper" checked onchange="generatePassword()" class="accent-amber-500 rounded">
+                                <span>Uppercase (A-Z)</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-[#161b26] p-2.5 rounded-lg border border-white/10 cursor-pointer">
+                                <input type="checkbox" id="pw-lower" checked onchange="generatePassword()" class="accent-amber-500 rounded">
+                                <span>Lowercase (a-z)</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-[#161b26] p-2.5 rounded-lg border border-white/10 cursor-pointer">
+                                <input type="checkbox" id="pw-numbers" checked onchange="generatePassword()" class="accent-amber-500 rounded">
+                                <span>Numbers (0-9)</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-[#161b26] p-2.5 rounded-lg border border-white/10 cursor-pointer">
+                                <input type="checkbox" id="pw-symbols" checked onchange="generatePassword()" class="accent-amber-500 rounded">
+                                <span>Symbols (!@#$)</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 6: WORD & CHARACTER COUNTER           -->
+                <!-- ========================================== -->
+                <section id="panel-wordcounter" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Word, Character & Case Counter</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Analyze essay length, social media character limits, and convert text case instantly.</p>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-center">
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span id="stat-words" class="block text-lg sm:text-xl font-extrabold text-amber-400">0</span>
+                            <span class="text-[11px] uppercase font-semibold text-slate-400">Words</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span id="stat-chars" class="block text-lg sm:text-xl font-extrabold text-white">0</span>
+                            <span class="text-[11px] uppercase font-semibold text-slate-400">Characters</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span id="stat-sentences" class="block text-lg sm:text-xl font-extrabold text-white">0</span>
+                            <span class="text-[11px] uppercase font-semibold text-slate-400">Sentences</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span id="stat-readtime" class="block text-lg sm:text-xl font-extrabold text-emerald-400">0s</span>
+                            <span class="text-[11px] uppercase font-semibold text-slate-400">Read Time</span>
+                        </div>
+                    </div>
+
+                    <textarea id="word-textarea" rows="6" placeholder="Start typing or paste your text here..." class="w-full bg-[#0b0e14] border border-white/15 rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 mb-3"></textarea>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="transformCase('upper')" class="px-3.5 py-2 rounded-lg bg-[#161b26] hover:bg-amber-500 hover:text-slate-950 border border-white/10 text-xs font-bold transition">UPPERCASE</button>
+                        <button onclick="transformCase('lower')" class="px-3.5 py-2 rounded-lg bg-[#161b26] hover:bg-amber-500 hover:text-slate-950 border border-white/10 text-xs font-bold transition">lowercase</button>
+                        <button onclick="transformCase('title')" class="px-3.5 py-2 rounded-lg bg-[#161b26] hover:bg-amber-500 hover:text-slate-950 border border-white/10 text-xs font-bold transition">Title Case</button>
+                        <button onclick="copyWordText()" class="px-3.5 py-2 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition ml-auto">Copy Text</button>
+                        <button onclick="clearWordText()" class="px-3.5 py-2 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white border border-rose-500/30 text-xs font-bold transition">Clear</button>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 9: IMAGE RESIZER & SOCIAL CROPPER     -->
+                <!-- ========================================== -->
+                <section id="panel-resizer" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Image Resizer & Social Preset</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Resize images by exact pixels or social media presets (Instagram, YouTube, Story).</p>
+                    </div>
+
+                    <div id="resizer-dropzone" class="border-2 border-dashed border-amber-500/30 hover:border-amber-400 bg-[#0b0e14]/70 rounded-2xl p-6 text-center cursor-pointer transition-all mb-4">
+                        <input type="file" id="resizer-input" accept="image/*" class="hidden">
+                        <i class="fa-solid fa-crop-simple text-2xl text-amber-400 mb-2"></i>
+                        <p class="font-bold text-white text-sm">Tap to choose an image to resize</p>
+                        <p class="text-xs text-slate-400">JPG, PNG, WEBP supported</p>
+                    </div>
+
+                    <div id="resizer-workspace" class="hidden space-y-4">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="applyResizePreset(1080, 1080)" class="px-3 py-1.5 rounded-lg bg-[#0b0e14] border border-white/10 hover:border-amber-500 text-xs text-slate-300">IG Square (1080×1080)</button>
+                            <button onclick="applyResizePreset(1280, 720)" class="px-3 py-1.5 rounded-lg bg-[#0b0e14] border border-white/10 hover:border-amber-500 text-xs text-slate-300">YT Thumb (1280×720)</button>
+                            <button onclick="applyResizePreset(1080, 1920)" class="px-3 py-1.5 rounded-lg bg-[#0b0e14] border border-white/10 hover:border-amber-500 text-xs text-slate-300">Story / TikTok (1080×1920)</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 bg-[#0b0e14] p-4 rounded-xl border border-white/10">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Width (px)</label>
+                                <input type="number" id="resize-width" oninput="renderResizedPreview()" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Height (px)</label>
+                                <input type="number" id="resize-height" oninput="renderResizedPreview()" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-3 flex justify-center max-h-56 overflow-hidden">
+                            <canvas id="resizer-canvas" class="max-h-52 w-auto object-contain rounded-lg"></canvas>
+                        </div>
+
+                        <button onclick="downloadResizedImage()" class="w-full btn-amber-glow font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download Resized Image</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 10: WHATSAPP DIRECT LINK GENERATOR    -->
+                <!-- ========================================== -->
+                <section id="panel-walink" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">WhatsApp Direct Link Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Create a clickable <code class="text-amber-400">wa.me</code> link with a custom pre-filled message for your bio or store.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number (with Country Code, e.g. 62812... or 1555...)</label>
+                            <input type="tel" id="wa-phone" value="6281234567890" oninput="updateWALink()" placeholder="6281234567890" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Pre-filled Message (Optional)</label>
+                            <textarea id="wa-message" rows="3" oninput="updateWALink()" placeholder="Hello! I would like to ask about..." class="w-full bg-[#0b0e14] border border-white/15 rounded-xl p-3.5 text-sm text-white focus:outline-none focus:border-amber-500">Hi! I found your link via LorenKit.</textarea>
+                        </div>
+
+                        <div class="bg-[#0b0e14] border border-amber-500/30 rounded-xl p-3.5">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Generated WhatsApp Link</span>
+                            <p id="wa-output-url" class="text-xs sm:text-sm font-mono text-emerald-400 break-all">https://wa.me/6281234567890?text=Hi!%20I%20found%20your%20link%20via%20LorenKit.</p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="copyWALink()" class="flex-1 btn-amber-glow font-bold py-3 px-5 rounded-xl text-sm flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy Link</span>
+                            </button>
+                            <a id="wa-test-btn" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 font-bold text-sm text-center transition">
+                                <i class="fa-brands fa-whatsapp mr-1"></i> Test Chat
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 11: JSON FORMATTER & VALIDATOR        -->
+                <!-- ========================================== -->
+                <section id="panel-json" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">JSON Formatter & Minifier</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Beautify, minify, and validate JSON data instantly in your browser.</p>
+                    </div>
+
+                    <textarea id="json-input" rows="8" placeholder='{"project":"LorenKit","tools":12,"fast":true}' class="w-full bg-[#0b0e14] border border-white/15 rounded-xl p-4 font-mono text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 mb-3">{"project":"LorenKit","tools":12,"clientSide":true,"features":["Compressor","PDF","QR","JSON"]}</textarea>
+
+                    <div id="json-status" class="text-xs font-semibold text-slate-400 mb-3">Ready to format or validate.</div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="processJSON('format')" class="btn-amber-glow font-bold px-4 py-2.5 rounded-xl text-xs">Beautify (2 Spaces)</button>
+                        <button onclick="processJSON('minify')" class="px-4 py-2.5 rounded-xl bg-[#161b26] hover:bg-white/10 border border-white/15 text-xs font-bold text-white transition">Minify</button>
+                        <button onclick="copyJSONOutput()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold transition ml-auto">Copy JSON</button>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 12: BASE64 ENCODER & DECODER          -->
+                <!-- ========================================== -->
+                <section id="panel-base64" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Base64 Encoder & Decoder</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Encode plain text to Base64 strings or decode Base64 strings back to readable text.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <textarea id="b64-input" rows="4" placeholder="Enter text or Base64 string here..." class="w-full bg-[#0b0e14] border border-white/15 rounded-xl p-3.5 font-mono text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">Hello LorenKit!</textarea>
+
+                        <div class="flex gap-2">
+                            <button onclick="runBase64('encode')" class="flex-1 btn-amber-glow font-bold py-2.5 rounded-xl text-xs">Encode to Base64</button>
+                            <button onclick="runBase64('decode')" class="flex-1 bg-[#161b26] hover:bg-white/10 border border-white/15 font-bold py-2.5 rounded-xl text-xs text-white transition">Decode from Base64</button>
+                        </div>
+
+                        <textarea id="b64-output" rows="4" readonly placeholder="Result will appear here..." class="w-full bg-[#0b0e14] border border-white/10 rounded-xl p-3.5 font-mono text-xs sm:text-sm text-amber-400 focus:outline-none"></textarea>
+
+                        <button onclick="copyBase64Result()" class="px-4 py-2 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold">Copy Result</button>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 13: GAME & SOCIAL NICKNAME GENERATOR  -->
+                <!-- ========================================== -->
+                <section id="panel-nickname" class="tool-panel hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Pro Game & Social Nickname Generator</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Create stylish symbols & gamer tags for Free Fire, Mobile Legends, PUBG, Roblox, and TikTok.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <i class="fa-solid fa-gamepad text-[10px]"></i> Viral Gamer Tool
+                        </span>
+                    </div>
+
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="nick-input" value="Shadow" oninput="renderNicknames()" placeholder="Enter your nickname..." class="flex-1 bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        <button onclick="renderNicknames(true)" class="px-4 py-3 rounded-xl bg-[#161b26] hover:bg-white/10 border border-white/15 text-xs font-bold text-amber-400 shrink-0 transition">
+                            <i class="fa-solid fa-shuffle mr-1"></i> Shuffle
+                        </button>
+                    </div>
+
+                    <div id="nick-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 14: INSTANT INVOICE PDF MAKER         -->
+                <!-- ========================================== -->
+                <section id="panel-invoice" class="tool-panel hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Instant PDF Invoice & Receipt Maker</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Generate a clean, professional PDF invoice for clients or online orders in seconds.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-file-invoice-dollar text-[10px]"></i> Business Ready
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Your Business / Store Name</label>
+                                <input type="text" id="inv-from" value="LorenKit Studio" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Bill To (Client Name)</label>
+                                <input type="text" id="inv-to" value="Alex Morgan" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Invoice #</label>
+                                <input type="text" id="inv-number" value="INV-2026-001" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Currency</label>
+                                <select id="inv-currency" onchange="recalcInvoiceTotal()" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                                    <option value="$" selected>USD ($)</option>
+                                    <option value="€">EUR (€)</option>
+                                    <option value="£">GBP (£)</option>
+                                    <option value="Rp ">IDR (Rp)</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Tax (%)</label>
+                                <input type="number" id="inv-tax" value="0" min="0" max="100" oninput="recalcInvoiceTotal()" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <!-- Line Items -->
+                        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Invoice Items</span>
+                                <button onclick="addInvoiceItemRow()" class="text-xs font-bold text-amber-400 hover:underline">+ Add Item</button>
+                            </div>
+                            <div id="inv-items-container" class="space-y-2">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-[#0b0e14] border border-amber-500/30 rounded-xl px-4 py-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Grand Total</span>
+                            <span id="inv-grand-total" class="text-lg font-extrabold text-amber-400">$250.00</span>
+                        </div>
+
+                        <button onclick="downloadInvoicePDF()" class="w-full btn-amber-glow font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>Generate & Download Invoice PDF</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 15: HASHTAG & CAPTION GENERATOR       -->
+                <!-- ========================================== -->
+                <section id="panel-hashtags" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Hashtag & Viral Caption Generator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Generate trending hashtag sets and ready-to-post captions for Instagram, TikTok, and YouTube Shorts.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+                        <input type="text" id="hash-topic" value="digital creator" oninput="generateHashtags()" placeholder="Enter niche or keyword (e.g. travel, fitness)..." class="sm:col-span-2 bg-[#0b0e14] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        <select id="hash-niche" onchange="generateHashtags()" class="bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            <option value="general" selected>General Viral</option>
+                            <option value="gaming">Gaming & Esports</option>
+                            <option value="business">Business & Finance</option>
+                            <option value="fitness">Fitness & Lifestyle</option>
+                            <option value="tech">Tech & AI</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4 mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Generated Hashtags (20 Tags)</span>
+                            <button onclick="copyHashtagSet()" class="px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition">Copy All Tags</button>
+                        </div>
+                        <p id="hash-output-box" class="text-xs sm:text-sm text-slate-200 leading-relaxed select-all"></p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ready-to-Use Caption Hooks</span>
+                        <div id="caption-hooks-list" class="space-y-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TOOL 16: AGE, BMI & PERCENTAGE CALCULATOR  -->
+                <!-- ========================================== -->
+                <section id="panel-calculators" class="tool-panel hidden">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">Age, BMI & Percentage Calculator</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">All-in-one daily utility calculator for exact age, health BMI index, and quick percentages.</p>
+                    </div>
+
+                    <!-- Sub-tabs -->
+                    <div class="flex gap-2 mb-5">
+                        <button onclick="switchSubCalc('age')" id="subcalc-btn-age" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">Exact Age</button>
+                        <button onclick="switchSubCalc('bmi')" id="subcalc-btn-bmi" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0b0e14] text-slate-400 border border-white/10">BMI Health</button>
+                        <button onclick="switchSubCalc('pct')" id="subcalc-btn-pct" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0b0e14] text-slate-400 border border-white/10">Percentage & Discount</button>
+                    </div>
+
+                    <!-- Sub-panel: Age Calculator -->
+                    <div id="subcalc-age" class="space-y-4">
+                        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4">
+                            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Select Date of Birth</label>
+                            <input type="date" id="calc-dob" value="2000-01-01" onchange="calculateExactAge()" class="w-full bg-[#161b26] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-[#0b0e14] border border-white/10 p-3.5 rounded-xl">
+                                <span id="age-years" class="block text-xl font-extrabold text-amber-400">26</span>
+                                <span class="text-[11px] text-slate-400 uppercase font-semibold">Years</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-white/10 p-3.5 rounded-xl">
+                                <span id="age-months" class="block text-xl font-extrabold text-white">11</span>
+                                <span class="text-[11px] text-slate-400 uppercase font-semibold">Months</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-white/10 p-3.5 rounded-xl">
+                                <span id="age-days" class="block text-xl font-extrabold text-emerald-400">14</span>
+                                <span class="text-[11px] text-slate-400 uppercase font-semibold">Days</span>
+                            </div>
+                        </div>
+                        <div id="age-next-bday" class="bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3 text-xs text-amber-300 font-semibold text-center">
+                            Next birthday countdown calculated automatically.
+                        </div>
+                    </div>
+
+                    <!-- Sub-panel: BMI Calculator -->
+                    <div id="subcalc-bmi" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 gap-3 bg-[#0b0e14] border border-white/10 rounded-xl p-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Weight (kg)</label>
+                                <input type="number" id="bmi-weight" value="68" oninput="calculateBMI()" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Height (cm)</label>
+                                <input type="number" id="bmi-height" value="172" oninput="calculateBMI()" class="w-full bg-[#161b26] border border-white/15 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4 text-center">
+                            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Your Body Mass Index (BMI)</span>
+                            <div id="bmi-score" class="text-3xl font-extrabold text-amber-400 my-1">23.0</div>
+                            <span id="bmi-category" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Normal Weight</span>
+                        </div>
+                    </div>
+
+                    <!-- Sub-panel: Percentage Calculator -->
+                    <div id="subcalc-pct" class="hidden space-y-4">
+                        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
+                                <span>What is</span>
+                                <input type="number" id="pct-x" value="25" oninput="calculatePercentage()" class="w-20 bg-[#161b26] border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-center font-bold">
+                                <span>% of</span>
+                                <input type="number" id="pct-y" value="480" oninput="calculatePercentage()" class="w-28 bg-[#161b26] border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-center font-bold">
+                                <span>?</span>
+                            </div>
+                            <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+                                <span class="text-xs text-slate-400">Result:</span>
+                                <span id="pct-result" class="text-lg font-extrabold text-amber-400">120</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Tool Action Bar: Pin Favorite & Share Direct Link -->
+                <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <button id="pin-active-tool-btn" onclick="togglePinCurrentTool()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0b0e14] hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 text-xs font-semibold text-slate-300 transition">
+                        <i id="pin-active-icon" class="fa-regular fa-star text-amber-400"></i>
+                        <span id="pin-active-label">Pin to Favorites</span>
+                    </button>
+
+                    <button onclick="shareCurrentToolLink()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Share Tool Link</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Right Column (1/3 width on Desktop): Sidebar Ad & Platform Specs -->
+            <aside class="space-y-6">
+                <!-- Medium Rectangle Ad Slot (Adsterra 300x250 / Native Banner) -->
+                <div class="loren-card rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[270px] border-dashed border-white/15">
+                    <span class="text-[10px] uppercase tracking-widest text-amber-500/80 font-semibold mb-1">Sponsored Space</span>
+                    <div class="w-full h-56 rounded-xl bg-[#0b0e14] border border-white/5 flex flex-col items-center justify-center p-4">
+                        <i class="fa-solid fa-rectangle-ad text-2xl text-slate-600 mb-2"></i>
+                        <p class="text-xs text-slate-400">Paste your <strong class="text-slate-200">Adsterra 300x250 or Native Banner</strong> code here</p>
+                    </div>
+                </div>
+
+                <!-- Platform Specs Card -->
+                <div class="loren-card rounded-2xl p-5">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Platform Specs</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span class="block text-lg font-extrabold text-white">16+</span>
+                            <span class="text-[11px] text-slate-400">Pro Utilities</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-white/10 p-3 rounded-xl">
+                            <span class="block text-lg font-extrabold text-amber-400">Free</span>
+                            <span class="text-[11px] text-slate-400">Unlimited Use</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> 100% Client-Side Privacy</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Zero Server Upload Latency</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Smartphone & Desktop Ready</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Bottom Feature Grid: All-in-One Browser Toolkit -->
+        <section id="toolkit-grid" class="mt-12 reveal-on-scroll">
+            <div class="text-center mb-6">
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">What LorenKit Offers</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">All-in-One Browser Toolkit (16 Tools)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div onclick="switchTool('compressor'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-regular fa-image text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Image Optimizer</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Compress & convert JPG, PNG, and WebP photos without losing visual clarity.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('resizer'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-crop-simple text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Image Resizer</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Resize photos to exact pixel dimensions or Instagram & YouTube presets.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('img2pdf'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-file-pdf text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Image to PDF</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Merge multiple images into a single downloadable A4 PDF document instantly.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('ytthumb'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-brands fa-youtube text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">YT Thumbnail Grabber</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Download crisp HD (1080p) and SD thumbnails from any YouTube video or Short.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('walink'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">WhatsApp Link Maker</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Generate direct wa.me chat links with custom pre-filled messages in seconds.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('fonts'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Fancy Unicode Fonts</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Generate aesthetic fonts for Instagram bios, TikTok profiles, and game tags.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('qrcode'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-qrcode text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Custom QR Maker</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Create crisp, customizable QR codes in PNG format for links and business cards.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('colorpicker'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-palette text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Color & Palette Studio</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Extract HEX, RGB, and HSL codes plus harmonious shade palettes in one tap.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('password'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-key text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Password Generator</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Create strong, randomized passwords with custom length and security symbols.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('wordcounter'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-align-left text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Text & Case Analyzer</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Count words, characters, reading time, and switch letter cases with one tap.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('json'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-code text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">JSON Formatter</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Format, minify, and validate raw JSON data for APIs and web apps.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('base64'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Base64 Converter</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Encode plain text into Base64 strings or decode them back in one click.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('nickname'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-gamepad text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Game Nickname Gen</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Generate pro gamer tags with decorative symbols for FF, ML, PUBG & TikTok.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('invoice'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Invoice PDF Maker</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Create and download clean business invoices or client receipts as PDF.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('hashtags'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-hashtag text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Hashtag & Caption Gen</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Generate viral hashtag sets and engaging caption hooks for social posts.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div onclick="switchTool('calculators'); window.scrollTo({top: 180, behavior: 'smooth'})" class="loren-card rounded-2xl p-5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                        <i class="fa-solid fa-calculator text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base mb-1.5">Age, BMI & % Calculator</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">Calculate exact age, birthday countdown, healthy BMI, and discounts fast.</p>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 group-hover:translate-x-1 transition-transform">
+                        Open Tool <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SEO & Ad Network Compliance Modal (Privacy Policy, Terms, About) -->
+    <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#121620] border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="closeLegalModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 id="legal-modal-title" class="text-lg font-extrabold text-white mb-3">Privacy Policy</h3>
+            <div id="legal-modal-body" class="text-xs sm:text-sm text-slate-300 space-y-3 max-h-80 overflow-y-auto pr-1 leading-relaxed"></div>
+            <div class="mt-5 text-right">
+                <button onclick="closeLegalModal()" class="btn-amber-glow font-bold px-5 py-2 rounded-xl text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer (Clean & Compact with Legal Links) -->
+    <footer class="bg-[#080a0f] border-t border-white/10 mt-14 py-7">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-base text-white">LOREN<span class="text-amber-500">KIT</span></span>
+                <span>&copy; 2026 • Fast Browser Utilities</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+                <button onclick="openLegalModal('about')" class="hover:text-amber-400 transition">About</button>
+                <button onclick="openLegalModal('privacy')" class="hover:text-amber-400 transition">Privacy Policy</button>
+                <button onclick="openLegalModal('terms')" class="hover:text-amber-400 transition">Terms</button>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-amber-400 transition">Top <i class="fa-solid fa-arrow-up ml-1"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 0. ADSTERRA DIRECT LINK MONETIZATION HOOK & TOAST HELPER
+        // =========================================================================
+        const ADSTERRA_DIRECT_LINK = ""; // Paste your Adsterra Direct Link URL here
+
+        function triggerMonetizationHook(actionLabel) {
+            if (ADSTERRA_DIRECT_LINK && ADSTERRA_DIRECT_LINK.startsWith('http')) {
+                window.open(ADSTERRA_DIRECT_LINK, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toastEl || !msgEl) return;
+
+            msgEl.textContent = message;
+            toastEl.classList.remove('translate-y-24', 'opacity-0');
+            toastEl.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('translate-y-24', 'opacity-0');
+                toastEl.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 1. TAB SWITCHING, CATEGORY FILTER, FAVORITES & DEEP-LINK SHARE
+        // =========================================================================
+        let activeToolId = 'compressor';
+        let pinnedTools = JSON.parse(localStorage.getItem('lorenkit_pinned_tools') || '[]');
+
+        function switchTool(toolId, updateUrl = true) {
+            const targetPanel = document.getElementById(`panel-${toolId}`);
+            if (!targetPanel) return;
+
+            activeToolId = toolId;
+            document.querySelectorAll('.tool-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            targetPanel.classList.remove('hidden');
+
+            document.querySelectorAll('.tool-tab').forEach(tab => {
+                tab.className = 'tool-tab snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/10 bg-[#121620] text-slate-300 hover:border-amber-500/40 hover:text-white transition-all';
+                const icon = tab.querySelector('i');
+                if (icon) icon.classList.add('text-amber-400');
+            });
+
+            const activeTab = document.getElementById(`tab-${toolId}`);
+            if (activeTab) {
+                activeTab.className = 'tool-tab active snap-start shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all btn-amber-glow';
+                const icon = activeTab.querySelector('i');
+                if (icon) icon.classList.remove('text-amber-400');
+                activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+
+            const headerSelect = document.getElementById('header-tool-select');
+            if (headerSelect) headerSelect.value = toolId;
+
+            if (updateUrl && window.history && window.history.replaceState) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('tool', toolId);
+                    window.history.replaceState({}, '', url);
+                } catch (e) {}
+            }
+
+            updatePinButtonUI();
+        }
+
+        function updatePinButtonUI() {
+            const icon = document.getElementById('pin-active-icon');
+            const label = document.getElementById('pin-active-label');
+            if (!icon || !label) return;
+            const isPinned = pinnedTools.includes(activeToolId);
+            icon.className = isPinned ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-amber-400';
+            label.textContent = isPinned ? 'Pinned to Front' : 'Pin to Favorites';
+        }
+
+        function togglePinCurrentTool() {
+            if (pinnedTools.includes(activeToolId)) {
+                pinnedTools = pinnedTools.filter(id => id !== activeToolId);
+                showToast('Removed from pinned tools.');
+            } else {
+                pinnedTools.unshift(activeToolId);
+                showToast('Tool pinned to the front!');
+            }
+            localStorage.setItem('lorenkit_pinned_tools', JSON.stringify(pinnedTools));
+            applyPinnedOrder();
+            updatePinButtonUI();
+        }
+
+        function applyPinnedOrder() {
+            const strip = document.getElementById('tool-tabs-strip');
+            if (!strip) return;
+            [...pinnedTools].reverse().forEach(id => {
+                const tab = document.getElementById(`tab-${id}`);
+                if (tab) strip.prepend(tab);
+            });
+        }
+
+        function shareCurrentToolLink() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tool', activeToolId);
+            copyString(url.toString());
+            showToast('Direct tool link copied! Ready to share.');
+        }
+
+        const legalDocs = {
+            about: {
+                title: 'About LorenKit',
+                html: '<p><strong>LorenKit</strong> is a free, privacy-first collection of 16+ online micro-tools designed for creators, freelancers, gamers, and developers.</p><p>All image compression, PDF creation, QR generation, and calculations run 100% locally inside your web browser—your files are never uploaded to any external server.</p>'
+            },
+            privacy: {
+                title: 'Privacy Policy',
+                html: '<p>Your privacy matters. LorenKit processes all files and text directly on your device using client-side JavaScript.</p><p><strong>Advertising & Cookies:</strong> We partner with third-party advertising networks (such as Adsterra) to keep all tools 100% free. These partners may use cookies or anonymous identifiers to display relevant advertisements.</p>'
+            },
+            terms: {
+                title: 'Terms of Service',
+                html: '<p>All tools on LorenKit are provided free of charge for personal and commercial use. Users are responsible for ensuring they have rights to any media or content processed through our browser utilities.</p>'
+            }
+        };
+
+        function openLegalModal(type) {
+            const modal = document.getElementById('legal-modal');
+            const title = document.getElementById('legal-modal-title');
+            const body = document.getElementById('legal-modal-body');
+            if (!modal || !legalDocs[type]) return;
+            title.textContent = legalDocs[type].title;
+            body.innerHTML = legalDocs[type].html;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLegalModal() {
+            const modal = document.getElementById('legal-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function filterToolTabs(category) {
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                if (pill.dataset.cat === category) {
+                    pill.className = 'cat-pill active px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0 transition';
+                } else {
+                    pill.className = 'cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#121620] text-slate-400 hover:text-white border border-white/10 shrink-0 transition';
+                }
+            });
+
+            document.querySelectorAll('#tool-tabs-strip .tool-tab').forEach(tab => {
+                const match = category === 'all' || tab.dataset.category === category;
+                tab.style.display = match ? 'flex' : 'none';
+            });
+        }
+
+        function searchToolTabs(query) {
+            const q = query.toLowerCase().trim();
+            document.querySelectorAll('#tool-tabs-strip .tool-tab').forEach(tab => {
+                const text = tab.textContent.toLowerCase();
+                tab.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        // =========================================================================
+        // 2. IMAGE COMPRESSOR & CONVERTER LOGIC
+        // =========================================================================
+        let compressorImage = null;
+        let compressorOriginalBytes = 0;
+        let compressorFileName = 'compressed-lorenkit';
+
+        const dropzone = document.getElementById('dropzone');
+        const imageInput = document.getElementById('image-input');
+        const qualitySlider = document.getElementById('quality-slider');
+        const outputFormatSelect = document.getElementById('output-format');
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 KB';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        if (dropzone && imageInput) {
+            dropzone.addEventListener('click', () => imageInput.click());
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-amber-400', 'bg-amber-500/10');
+            });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-amber-400', 'bg-amber-500/10');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-amber-400', 'bg-amber-500/10');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    loadCompressorFile(e.dataTransfer.files[0]);
+                }
+            });
+            imageInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    loadCompressorFile(e.target.files[0]);
+                }
+            });
+        }
+
+        function loadCompressorFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file (JPG, PNG, WEBP).');
+                return;
+            }
+            compressorOriginalBytes = file.size;
+            compressorFileName = file.name.replace(/\.[^/.]+$/, '');
+            document.getElementById('original-size').textContent = formatBytes(compressorOriginalBytes);
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    compressorImage = img;
+                    document.getElementById('compressor-workspace').classList.remove('hidden');
+                    runImageCompression();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function runImageCompression() {
+            if (!compressorImage || !qualitySlider || !outputFormatSelect) return;
+            const quality = parseInt(qualitySlider.value, 10) / 100;
+            const mimeType = outputFormatSelect.value;
+            document.getElementById('quality-value').textContent = `${qualitySlider.value}%`;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = compressorImage.width;
+            canvas.height = compressorImage.height;
+            const ctx = canvas.getContext('2d');
+
+            if (mimeType === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(compressorImage, 0, 0);
+
+            const dataUrl = canvas.toDataURL(mimeType, quality);
+            const head = `data:${mimeType};base64,`;
+            const compressedBytes = Math.round((dataUrl.length - head.length) * 3 / 4);
+
+            document.getElementById('compressed-size').textContent = formatBytes(compressedBytes);
+            const savedPct = Math.max(0, Math.round(((compressorOriginalBytes - compressedBytes) / compressorOriginalBytes) * 100));
+            document.getElementById('saved-percent').textContent = `${savedPct}%`;
+
+            document.getElementById('image-preview').src = dataUrl;
+            const ext = mimeType.split('/')[1];
+            const dlBtn = document.getElementById('download-image-btn');
+            dlBtn.href = dataUrl;
+            dlBtn.download = `${compressorFileName}-lorenkit.${ext}`;
+        }
+
+        if (qualitySlider) qualitySlider.addEventListener('input', runImageCompression);
+        if (outputFormatSelect) outputFormatSelect.addEventListener('change', runImageCompression);
+
+        function resetCompressor() {
+            compressorImage = null;
+            if (imageInput) imageInput.value = '';
+            const ws = document.getElementById('compressor-workspace');
+            if (ws) ws.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3. FANCY UNICODE FONT GENERATOR LOGIC
+        // =========================================================================
+        const fontStyles = [
+            { name: 'Bold Serif', map: c => shiftChar(c, 0x1D400, 0x1D41A, 0x1D7CE) },
+            { name: 'Italic Bold', map: c => shiftChar(c, 0x1D468, 0x1D482, null) },
+            { name: 'Script / Cursive', map: c => shiftChar(c, 0x1D4D0, 0x1D4EA, null) },
+            { name: 'Gothic / Fraktur', map: c => shiftChar(c, 0x1D56C, 0x1D586, null) },
+            { name: 'Double-Struck', map: c => shiftChar(c, 0x1D538, 0x1D552, 0x1D7D8) },
+            { name: 'Monospace', map: c => shiftChar(c, 0x1D670, 0x1D68A, 0x1D7F6) },
+            { name: 'Bubbles / Circled', map: c => shiftChar(c, 0x24B6, 0x24D0, null) },
+            { name: 'Wide / Aesthetic', map: c => shiftChar(c, 0xFF21, 0xFF41, 0xFF10) }
+        ];
+
+        function shiftChar(char, upperStart, lowerStart, digitStart) {
+            const code = char.charCodeAt(0);
+            if (code >= 65 && code <= 90 && upperStart) {
+                return String.fromCodePoint(upperStart + (code - 65));
+            }
+            if (code >= 97 && code <= 122 && lowerStart) {
+                return String.fromCodePoint(lowerStart + (code - 97));
+            }
+            if (code >= 48 && code <= 57 && digitStart) {
+                return String.fromCodePoint(digitStart + (code - 48));
+            }
+            return char;
+        }
+
+        function transformFancyText(text, mapFn) {
+            return Array.from(text).map(mapFn).join('');
+        }
+
+        function renderFonts() {
+            const container = document.getElementById('font-results');
+            const inputEl = document.getElementById('font-input');
+            if (!container || !inputEl) return;
+
+            const raw = inputEl.value.trim() || 'LorenKit Creator';
+            container.innerHTML = fontStyles.map((style, idx) => {
+                const styledText = transformFancyText(raw, style.map);
+                const safeParam = styledText.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-[#0b0e14] border border-white/10 hover:border-amber-500/40 rounded-xl px-4 py-3 transition">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-0.5">${style.name}</span>
+                            <p class="text-sm sm:text-base text-white truncate">${styledText}</p>
+                        </div>
+                        <button onclick="copyString('${safeParam}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition">
+                            Copy
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const fontInputElement = document.getElementById('font-input');
+        if (fontInputElement) {
+            fontInputElement.addEventListener('input', renderFonts);
+        }
+
+        function copyString(str) {
+            const textarea = document.createElement('textarea');
+            textarea.value = str;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Copied to clipboard!');
+        }
+
+        // =========================================================================
+        // 4. CUSTOM QR CODE GENERATOR LOGIC
+        // =========================================================================
+        let qrInstance = null;
+
+        function updateQRCode() {
+            const qrTextEl = document.getElementById('qr-text');
+            const qrColorEl = document.getElementById('qr-color');
+            const qrBgEl = document.getElementById('qr-bg');
+            const qrCanvasEl = document.getElementById('qr-canvas');
+            if (!qrTextEl || !qrColorEl || !qrBgEl || !qrCanvasEl) return;
+
+            const text = qrTextEl.value || 'https://lorenkit.com';
+            const fg = qrColorEl.value;
+            const bg = qrBgEl.value;
+
+            if (!qrInstance && typeof QRious !== 'undefined') {
+                qrInstance = new QRious({
+                    element: qrCanvasEl,
+                    size: 210,
+                    value: text,
+                    foreground: fg,
+                    background: bg,
+                    level: 'H'
+                });
+            } else if (qrInstance) {
+                qrInstance.set({
+                    value: text,
+                    foreground: fg,
+                    background: bg
+                });
+            }
+        }
+
+        ['qr-text', 'qr-color', 'qr-bg'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateQRCode);
+        });
+
+        function downloadQRCode() {
+            const canvas = document.getElementById('qr-canvas');
+            if (!canvas) return;
+            triggerMonetizationHook('QR Download');
+            const link = document.createElement('a');
+            link.download = 'lorenkit-qrcode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('QR Code downloaded!');
+        }
+
+        // =========================================================================
+        // 5. WORD & CHARACTER COUNTER LOGIC & SCROLL REVEAL MOTION
+        // =========================================================================
+        const wordTextarea = document.getElementById('word-textarea');
+        if (wordTextarea) {
+            wordTextarea.addEventListener('input', updateWordStats);
+        }
+
+        function updateWordStats() {
+            if (!wordTextarea) return;
+            const text = wordTextarea.value;
+            const trimmed = text.trim();
+            const words = trimmed ? trimmed.split(/\s+/).length : 0;
+            const chars = text.length;
+            const sentences = trimmed ? (trimmed.match(/[.!?]+(\s|$)/g) || []).length || 1 : 0;
+            const readSeconds = Math.ceil((words / 200) * 60);
+
+            document.getElementById('stat-words').textContent = words;
+            document.getElementById('stat-chars').textContent = chars;
+            document.getElementById('stat-sentences').textContent = sentences;
+            document.getElementById('stat-readtime').textContent = readSeconds < 60
+                ? `${readSeconds}s`
+                : `${Math.ceil(readSeconds / 60)}m`;
+        }
+
+        function transformCase(type) {
+            if (!wordTextarea) return;
+            const val = wordTextarea.value;
+            if (!val) return;
+            if (type === 'upper') wordTextarea.value = val.toUpperCase();
+            if (type === 'lower') wordTextarea.value = val.toLowerCase();
+            if (type === 'title') {
+                wordTextarea.value = val.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+            }
+            updateWordStats();
+            showToast('Text case updated!');
+        }
+
+        function copyWordText() {
+            if (!wordTextarea || !wordTextarea.value) return;
+            copyString(wordTextarea.value);
+        }
+
+        function clearWordText() {
+            if (!wordTextarea) return;
+            wordTextarea.value = '';
+            updateWordStats();
+        }
+
+        // =========================================================================
+        // 6. YOUTUBE THUMBNAIL DOWNLOADER LOGIC
+        // =========================================================================
+        function extractYouTubeID(url) {
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function fetchYTThumbnail() {
+            const input = document.getElementById('yt-url-input');
+            const container = document.getElementById('yt-result-container');
+            if (!input || !container) return;
+
+            const videoId = extractYouTubeID(input.value.trim());
+            if (!videoId) {
+                showToast('Please enter a valid YouTube Video or Shorts URL.');
+                return;
+            }
+
+            const qualities = [
+                { label: 'Max Resolution HD (1280×720)', file: 'maxresdefault.jpg', badge: 'Full HD' },
+                { label: 'Standard Definition (640×480)', file: 'sddefault.jpg', badge: 'SD' },
+                { label: 'High Quality (480×360)', file: 'hqdefault.jpg', badge: 'HQ' }
+            ];
+
+            container.innerHTML = qualities.map(q => {
+                const imgUrl = `https://img.youtube.com/vi/${videoId}/${q.file}`;
+                return `
+                    <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                        <img src="${imgUrl}" onerror="this.src='https://placehold.co/320x180/161b26/f59e0b?text=Thumbnail+Preview'" alt="${q.label}" class="w-full sm:w-44 h-28 object-cover rounded-lg border border-white/10">
+                        <div class="flex-1 text-center sm:text-left">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-1">${q.badge}</span>
+                            <h3 class="text-sm font-bold text-white">${q.label}</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Video ID: ${videoId}</p>
+                        </div>
+                        <button onclick="downloadYTImage('${imgUrl}', '${videoId}-${q.file}')" class="w-full sm:w-auto btn-amber-glow font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function downloadYTImage(url, filename) {
+            triggerMonetizationHook('YT Thumbnail Download');
+            try {
+                const res = await fetch(url);
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                a.click();
+                showToast('Thumbnail downloaded!');
+            } catch (err) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        // =========================================================================
+        // 7. STRONG PASSWORD GENERATOR LOGIC
+        // =========================================================================
+        function generatePassword() {
+            const lengthEl = document.getElementById('pw-length');
+            const outputEl = document.getElementById('generated-password');
+            if (!lengthEl || !outputEl) return;
+
+            const length = parseInt(lengthEl.value, 10);
+            document.getElementById('pw-length-val').textContent = `${length} Characters`;
+
+            const useUpper = document.getElementById('pw-upper').checked;
+            const useLower = document.getElementById('pw-lower').checked;
+            const useNumbers = document.getElementById('pw-numbers').checked;
+            const useSymbols = document.getElementById('pw-symbols').checked;
+
+            let chars = '';
+            if (useUpper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useLower) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (useNumbers) chars += '0123456789';
+            if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            if (!chars) {
+                document.getElementById('pw-lower').checked = true;
+                chars = 'abcdefghijklmnopqrstuvwxyz';
+            }
+
+            let password = '';
+            const randomValues = new Uint32Array(length);
+            window.crypto.getRandomValues(randomValues);
+            for (let i = 0; i < length; i++) {
+                password += chars[randomValues[i] % chars.length];
+            }
+            outputEl.value = password;
+
+            // Update Strength Meter
+            const bar = document.getElementById('pw-strength-bar');
+            const label = document.getElementById('pw-strength-label');
+            if (length < 10) {
+                bar.style.width = '40%';
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                label.textContent = 'Weak';
+                label.className = 'text-rose-400';
+            } else if (length < 14) {
+                bar.style.width = '70%';
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                label.textContent = 'Good';
+                label.className = 'text-amber-400';
+            } else {
+                bar.style.width = '100%';
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                label.textContent = 'Very Strong';
+                label.className = 'text-emerald-400';
+            }
+        }
+
+        function copyPassword() {
+            const outputEl = document.getElementById('generated-password');
+            if (outputEl && outputEl.value) {
+                copyString(outputEl.value);
+            }
+        }
+
+        // =========================================================================
+        // 8. IMAGE TO PDF CONVERTER LOGIC
+        // =========================================================================
+        let pdfImagesList = [];
+        const pdfDropzone = document.getElementById('pdf-dropzone');
+        const pdfImageInput = document.getElementById('pdf-image-input');
+
+        if (pdfDropzone && pdfImageInput) {
+            pdfDropzone.addEventListener('click', () => pdfImageInput.click());
+            pdfDropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                pdfDropzone.classList.add('border-amber-400', 'bg-amber-500/10');
+            });
+            pdfDropzone.addEventListener('dragleave', () => {
+                pdfDropzone.classList.remove('border-amber-400', 'bg-amber-500/10');
+            });
+            pdfDropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                pdfDropzone.classList.remove('border-amber-400', 'bg-amber-500/10');
+                if (e.dataTransfer.files) handlePDFFiles(e.dataTransfer.files);
+            });
+            pdfImageInput.addEventListener('change', (e) => {
+                if (e.target.files) handlePDFFiles(e.target.files);
+            });
+        }
+
+        function handlePDFFiles(fileList) {
+            const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            if (!files.length) {
+                showToast('Please select valid image files.');
+                return;
+            }
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    pdfImagesList.push({ name: file.name, dataUrl: e.target.result });
+                    renderPDFPreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPDFPreviews() {
+            const workspace = document.getElementById('pdf-workspace');
+            const listEl = document.getElementById('pdf-preview-list');
+            if (!workspace || !listEl) return;
+
+            if (pdfImagesList.length > 0) {
+                workspace.classList.remove('hidden');
+            } else {
+                workspace.classList.add('hidden');
+            }
+
+            listEl.innerHTML = pdfImagesList.map((item, idx) => `
+                <div class="relative bg-[#0b0e14] border border-white/10 rounded-xl p-1.5 group">
+                    <img src="${item.dataUrl}" alt="Page ${idx + 1}" class="w-full h-24 object-cover rounded-lg">
+                    <span class="absolute bottom-2 left-2 bg-slate-950/85 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded">Page ${idx + 1}</span>
+                    <button onclick="removePDFImage(${idx})" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center opacity-90 hover:opacity-100">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removePDFImage(index) {
+            pdfImagesList.splice(index, 1);
+            renderPDFPreviews();
+        }
+
+        function resetPDFTool() {
+            pdfImagesList = [];
+            if (pdfImageInput) pdfImageInput.value = '';
+            renderPDFPreviews();
+        }
+
+        async function generateAndDownloadPDF() {
+            if (!pdfImagesList.length) return;
+            if (typeof window.jspdf === 'undefined') {
+                showToast('PDF library is still loading, please try again.');
+                return;
+            }
+
+            triggerMonetizationHook('Image to PDF Download');
+            const { jsPDF } = window.jspdf;
+            const orientation = document.getElementById('pdf-orientation').value;
+            const margin = parseInt(document.getElementById('pdf-margin').value, 10);
+            const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const usableWidth = pageWidth - margin * 2;
+            const usableHeight = pageHeight - margin * 2;
+
+            for (let i = 0; i < pdfImagesList.length; i++) {
+                if (i > 0) doc.addPage();
+                const img = new Image();
+                img.src = pdfImagesList[i].dataUrl;
+                await new Promise(resolve => { img.onload = resolve; });
+
+                const ratio = Math.min(usableWidth / img.width, usableHeight / img.height);
+                const finalW = img.width * ratio;
+                const finalH = img.height * ratio;
+                const x = (pageWidth - finalW) / 2;
+                const y = (pageHeight - finalH) / 2;
+
+                doc.addImage(pdfImagesList[i].dataUrl, 'JPEG', x, y, finalW, finalH);
+            }
+
+            doc.save('lorenkit-merged.pdf');
+            showToast('PDF generated and downloaded!');
+        }
+
+        // =========================================================================
+        // 9. COLOR PICKER & PALETTE GENERATOR LOGIC
+        // =========================================================================
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const bigint = parseInt(clean, 16);
+            return {
+                r: (bigint >> 16) & 255,
+                g: (bigint >> 8) & 255,
+                b: bigint & 255
+            };
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function adjustBrightness(hex, percent) {
+            const { r, g, b } = hexToRgb(hex);
+            const clamp = val => Math.max(0, Math.min(255, Math.round(val + (255 * percent) / 100)));
+            const toHex = n => clamp(n).toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+        }
+
+        function handleHexTyping(val) {
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                document.getElementById('main-color-input').value = val;
+                updateColorTool(val);
+            }
+        }
+
+        function updateColorTool(hex) {
+            const upperHex = hex.toUpperCase();
+            const hexInput = document.getElementById('hex-text-input');
+            if (hexInput) hexInput.value = upperHex;
+
+            const { r, g, b } = hexToRgb(upperHex);
+            const { h, s, l } = rgbToHsl(r, g, b);
+
+            document.getElementById('color-val-hex').textContent = upperHex;
+            document.getElementById('color-val-rgb').textContent = `rgb(${r}, ${g}, ${b})`;
+            document.getElementById('color-val-hsl').textContent = `hsl(${h}, ${s}%, ${l}%)`;
+
+            const grid = document.getElementById('color-palette-grid');
+            if (!grid) return;
+            const steps = [30, 15, 0, -15, -30, -45];
+            grid.innerHTML = steps.map(step => {
+                const shade = adjustBrightness(upperHex, step);
+                return `
+                    <button onclick="copyString('${shade}')" class="rounded-xl overflow-hidden border border-white/10 hover:border-amber-400 transition group text-left bg-[#0b0e14]">
+                        <div class="h-14 w-full" style="background-color: ${shade}"></div>
+                        <div class="p-2 text-center">
+                            <span class="text-[11px] font-mono font-bold text-slate-300 group-hover:text-amber-400">${shade}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function copyColorFormat(type) {
+            const el = document.getElementById(`color-val-${type}`);
+            if (el) copyString(el.textContent);
+        }
+
+        // =========================================================================
+        // 10. IMAGE RESIZER & CROPPER LOGIC
+        // =========================================================================
+        let resizerLoadedImg = null;
+        const resizerDrop = document.getElementById('resizer-dropzone');
+        const resizerInput = document.getElementById('resizer-input');
+
+        if (resizerDrop && resizerInput) {
+            resizerDrop.addEventListener('click', () => resizerInput.click());
+            resizerInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        resizerLoadedImg = img;
+                        document.getElementById('resize-width').value = img.width;
+                        document.getElementById('resize-height').value = img.height;
+                        document.getElementById('resizer-workspace').classList.remove('hidden');
+                        renderResizedPreview();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function applyResizePreset(w, h) {
+            document.getElementById('resize-width').value = w;
+            document.getElementById('resize-height').value = h;
+            renderResizedPreview();
+        }
+
+        function renderResizedPreview() {
+            if (!resizerLoadedImg) return;
+            const w = Math.max(10, parseInt(document.getElementById('resize-width').value, 10) || 100);
+            const h = Math.max(10, parseInt(document.getElementById('resize-height').value, 10) || 100);
+            const canvas = document.getElementById('resizer-canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(resizerLoadedImg, 0, 0, w, h);
+        }
+
+        function downloadResizedImage() {
+            const canvas = document.getElementById('resizer-canvas');
+            if (!canvas) return;
+            triggerMonetizationHook('Resized Image Download');
+            const link = document.createElement('a');
+            link.download = 'lorenkit-resized.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Resized image downloaded!');
+        }
+
+        // =========================================================================
+        // 11. WHATSAPP LINK GENERATOR LOGIC
+        // =========================================================================
+        function updateWALink() {
+            const phoneEl = document.getElementById('wa-phone');
+            const msgEl = document.getElementById('wa-message');
+            const outEl = document.getElementById('wa-output-url');
+            const testBtn = document.getElementById('wa-test-btn');
+            if (!phoneEl || !outEl) return;
+
+            const cleanPhone = phoneEl.value.replace(/\D/g, '');
+            const encodedMsg = encodeURIComponent(msgEl.value.trim());
+            const url = encodedMsg
+                ? `https://wa.me/${cleanPhone}?text=${encodedMsg}`
+                : `https://wa.me/${cleanPhone}`;
+
+            outEl.textContent = url;
+            if (testBtn) testBtn.href = url;
+        }
+
+        function copyWALink() {
+            const outEl = document.getElementById('wa-output-url');
+            if (outEl) copyString(outEl.textContent);
+        }
+
+        // =========================================================================
+        // 12. JSON FORMATTER & BASE64 LOGIC
+        // =========================================================================
+        function processJSON(mode) {
+            const inputEl = document.getElementById('json-input');
+            const statusEl = document.getElementById('json-status');
+            if (!inputEl || !statusEl) return;
+
+            try {
+                const parsed = JSON.parse(inputEl.value);
+                inputEl.value = mode === 'format'
+                    ? JSON.stringify(parsed, null, 2)
+                    : JSON.stringify(parsed);
+                statusEl.textContent = 'Valid JSON!';
+                statusEl.className = 'text-xs font-semibold text-emerald-400 mb-3';
+            } catch (err) {
+                statusEl.textContent = `Invalid JSON: ${err.message}`;
+                statusEl.className = 'text-xs font-semibold text-rose-400 mb-3';
+            }
+        }
+
+        function copyJSONOutput() {
+            const inputEl = document.getElementById('json-input');
+            if (inputEl && inputEl.value) copyString(inputEl.value);
+        }
+
+        function runBase64(mode) {
+            const inEl = document.getElementById('b64-input');
+            const outEl = document.getElementById('b64-output');
+            if (!inEl || !outEl) return;
+
+            try {
+                if (mode === 'encode') {
+                    outEl.value = btoa(unescape(encodeURIComponent(inEl.value)));
+                } else {
+                    outEl.value = decodeURIComponent(escape(atob(inEl.value.trim())));
+                }
+            } catch (e) {
+                showToast('Invalid Base64 input string.');
+            }
+        }
+
+        function copyBase64Result() {
+            const outEl = document.getElementById('b64-output');
+            if (outEl && outEl.value) copyString(outEl.value);
+        }
+
+        // =========================================================================
+        // 13. GAME & SOCIAL NICKNAME GENERATOR LOGIC
+        // =========================================================================
+        const nickDecorations = [
+            { tag: 'Royal King', fn: n => `꧁༒☬${n}☬༒꧂` },
+            { tag: 'Pro Esports', fn: n => `乡${n}乡` },
+            { tag: 'Dark Shadow', fn: n => `么${n}么` },
+            { tag: 'Aesthetic Star', fn: n => `✧･ﾟ: *✧･ﾟ:* ${n} *:･ﾟ✧*:･ﾟ✧` },
+            { tag: 'Demon Slayer', fn: n => `『★』${n}『★』` },
+            { tag: 'Sniper Elite', fn: n => `︻デ═一 ${n}` },
+            { tag: 'Crown Vibe', fn: n => `♛ ${n} ♛` },
+            { tag: 'Angel Wings', fn: n => `༺Leͥgeͣnͫd༻ᴳᵒᵈ ${n}` },
+            { tag: 'Minimalist Box', fn: n => `【${n}】` },
+            { tag: 'Cyber Glitch', fn: n => `⚡${n}⚡` }
+        ];
+
+        function renderNicknames(shuffle = false) {
+            const inputEl = document.getElementById('nick-input');
+            const container = document.getElementById('nick-results');
+            if (!inputEl || !container) return;
+
+            const baseName = inputEl.value.trim() || 'Shadow';
+            const styledBase = transformFancyText(baseName, c => shiftChar(c, 0x1D4D0, 0x1D4EA, null));
+            let list = [...nickDecorations];
+            if (shuffle) list.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = list.map((item, idx) => {
+                const nameToUse = idx % 2 === 0 ? styledBase : baseName;
+                const finalNick = item.fn(nameToUse);
+                const safeParam = finalNick.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/10 hover:border-amber-500/40 rounded-xl px-3.5 py-2.5 transition">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] uppercase tracking-wider font-semibold text-slate-400">${item.tag}</span>
+                            <p class="text-sm text-white truncate font-medium">${finalNick}</p>
+                        </div>
+                        <button onclick="copyString('${safeParam}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-xs font-bold transition">
+                            Copy
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 14. INSTANT PDF INVOICE MAKER LOGIC
+        // =========================================================================
+        let invoiceItems = [
+            { desc: 'Web Design & Development', qty: 1, price: 200 },
+            { desc: 'SEO Optimization Setup', qty: 1, price: 50 }
+        ];
+
+        function renderInvoiceItems() {
+            const container = document.getElementById('inv-items-container');
+            if (!container) return;
+            container.innerHTML = invoiceItems.map((item, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center">
+                    <input type="text" value="${item.desc}" oninput="updateInvoiceItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-6 bg-[#161b26] border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <input type="number" value="${item.qty}" min="1" oninput="updateInvoiceItem(${idx}, 'qty', this.value)" placeholder="Qty" class="col-span-2 bg-[#161b26] border border-white/10 rounded-lg px-2 py-2 text-xs text-white text-center focus:outline-none focus:border-amber-500">
+                    <input type="number" value="${item.price}" min="0" oninput="updateInvoiceItem(${idx}, 'price', this.value)" placeholder="Price" class="col-span-3 bg-[#161b26] border border-white/10 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <button onclick="removeInvoiceItem(${idx})" class="col-span-1 text-rose-400 hover:text-rose-300 text-xs flex justify-center">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+            recalcInvoiceTotal();
+        }
+
+        function addInvoiceItemRow() {
+            invoiceItems.push({ desc: 'Additional Service', qty: 1, price: 25 });
+            renderInvoiceItems();
+        }
+
+        function updateInvoiceItem(idx, field, val) {
+            if (field === 'desc') invoiceItems[idx].desc = val;
+            if (field === 'qty') invoiceItems[idx].qty = Math.max(1, parseFloat(val) || 1);
+            if (field === 'price') invoiceItems[idx].price = Math.max(0, parseFloat(val) || 0);
+            recalcInvoiceTotal();
+        }
+
+        function removeInvoiceItem(idx) {
+            if (invoiceItems.length <= 1) return;
+            invoiceItems.splice(idx, 1);
+            renderInvoiceItems();
+        }
+
+        function recalcInvoiceTotal() {
+            const currency = document.getElementById('inv-currency')?.value || '$';
+            const taxPct = parseFloat(document.getElementById('inv-tax')?.value) || 0;
+            const subtotal = invoiceItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const total = subtotal + (subtotal * taxPct / 100);
+            const totalEl = document.getElementById('inv-grand-total');
+            if (totalEl) totalEl.textContent = `${currency}${total.toFixed(2)}`;
+            return { subtotal, taxPct, total, currency };
+        }
+
+        function downloadInvoicePDF() {
+            if (typeof window.jspdf === 'undefined') {
+                showToast('PDF engine is loading, please try again.');
+                return;
+            }
+            triggerMonetizationHook('Invoice PDF Download');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const from = document.getElementById('inv-from').value || 'LorenKit Studio';
+            const to = document.getElementById('inv-to').value || 'Client';
+            const invNum = document.getElementById('inv-number').value || 'INV-001';
+            const { subtotal, taxPct, total, currency } = recalcInvoiceTotal();
+
+            // Header Banner
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 36, 'F');
+            doc.setTextColor(245, 158, 11);
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('INVOICE', 16, 22);
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(10);
+            doc.text(`#${invNum}`, 194, 18, { align: 'right' });
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 194, 25, { align: 'right' });
+
+            // Billing Info
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'bold');
+            doc.text('FROM:', 16, 48);
+            doc.setFont('helvetica', 'normal');
+            doc.text(from, 16, 54);
+
+            doc.setFont('helvetica', 'bold');
+            doc.text('BILL TO:', 120, 48);
+            doc.setFont('helvetica', 'normal');
+            doc.text(to, 120, 54);
+
+            // Table Header
+            let y = 72;
+            doc.setFillColor(241, 245, 249);
+            doc.rect(16, y - 6, 178, 9, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.text('Description', 18, y);
+            doc.text('Qty', 130, y, { align: 'right' });
+            doc.text('Price', 160, y, { align: 'right' });
+            doc.text('Amount', 192, y, { align: 'right' });
+
+            // Rows
+            doc.setFont('helvetica', 'normal');
+            y += 10;
+            invoiceItems.forEach(item => {
+                const amount = item.qty * item.price;
+                doc.text(String(item.desc).substring(0, 48), 18, y);
+                doc.text(String(item.qty), 130, y, { align: 'right' });
+                doc.text(`${currency}${item.price.toFixed(2)}`, 160, y, { align: 'right' });
+                doc.text(`${currency}${amount.toFixed(2)}`, 192, y, { align: 'right' });
+                y += 8;
+            });
+
+            // Totals
+            y += 6;
+            doc.line(120, y, 194, y);
+            y += 8;
+            doc.text(`Subtotal: ${currency}${subtotal.toFixed(2)}`, 192, y, { align: 'right' });
+            y += 7;
+            doc.text(`Tax (${taxPct}%): ${currency}${(subtotal * taxPct / 100).toFixed(2)}`, 192, y, { align: 'right' });
+            y += 9;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text(`Total: ${currency}${total.toFixed(2)}`, 192, y, { align: 'right' });
+
+            doc.save(`${invNum.toLowerCase()}.pdf`);
+            showToast('Invoice PDF downloaded!');
+        }
+
+        // =========================================================================
+        // 15. HASHTAG & CAPTION GENERATOR LOGIC
+        // =========================================================================
+        const nicheTagBank = {
+            general: ['#viral', '#trending', '#explorepage', '#fyp', '#foryou', '#contentcreator', '#dailyinspiration', '#instagood', '#reelsinstagram', '#tiktokviral', '#share', '#community'],
+            gaming: ['#gaming', '#gamer', '#esports', '#gameplay', '#streamer', '#twitch', '#mobilelegends', '#freefire', '#pubgmobile', '#roblox', '#proplayer', '#gamingcommunity'],
+            business: ['#entrepreneur', '#smallbusiness', '#hustle', '#digitalmarketing', '#startup', '#successmindset', '#freelancer', '#makemoneyonline', '#branding', '#growth', '#ceo', '#productivity'],
+            fitness: ['#fitness', '#workout', '#gymmotivation', '#healthylifestyle', '#fitfam', '#training', '#wellness', '#nutrition', '#cardio', '#strength', '#mindset', '#selfcare'],
+            tech: ['#technology', '#ai', '#webdevelopment', '#coding', '#innovation', '#software', '#gadgets', '#technews', '#futuretech', '#programming', '#uiux', '#digitaltools']
+        };
+
+        function generateHashtags() {
+            const topicEl = document.getElementById('hash-topic');
+            const nicheEl = document.getElementById('hash-niche');
+            const outEl = document.getElementById('hash-output-box');
+            const hooksEl = document.getElementById('caption-hooks-list');
+            if (!topicEl || !outEl || !hooksEl) return;
+
+            const rawTopic = topicEl.value.trim() || 'creator';
+            const cleanSlug = rawTopic.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const words = rawTopic.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.replace(/[^a-z0-9]/g, ''));
+
+            const customTags = [
+                `#${cleanSlug}`,
+                `#${cleanSlug}life`,
+                `#${cleanSlug}tips`,
+                `#${cleanSlug}community`,
+                ...words.map(w => `#${w}`),
+                ...words.map(w => `#${w}daily`)
+            ];
+
+            const nicheTags = nicheTagBank[nicheEl.value] || nicheTagBank.general;
+            const merged = Array.from(new Set([...customTags, ...nicheTags])).slice(0, 20);
+            outEl.textContent = merged.join(' ');
+
+            const hooks = [
+                `Nobody talks about this ${rawTopic} secret... Save this before it gets buried! 🔥`,
+                `3 simple ${rawTopic} habits that completely changed my results this year 👇`,
+                `Stop scrolling if you love ${rawTopic}! Which tip is your favorite? 💬`
+            ];
+
+            hooksEl.innerHTML = hooks.map(hook => {
+                const safeHook = hook.replace(/'/g, "\\'");
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-[#0b0e14] border border-white/10 rounded-xl px-3.5 py-2.5">
+                        <p class="text-xs text-slate-300">${hook}</p>
+                        <button onclick="copyString('${safeHook}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500 text-amber-400 hover:text-slate-950 text-[11px] font-bold transition">Copy</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyHashtagSet() {
+            const outEl = document.getElementById('hash-output-box');
+            if (outEl && outEl.textContent) copyString(outEl.textContent);
+        }
+
+        // =========================================================================
+        // 16. AGE, BMI & PERCENTAGE CALCULATOR LOGIC
+        // =========================================================================
+        function switchSubCalc(sub) {
+            ['age', 'bmi', 'pct'].forEach(key => {
+                const panel = document.getElementById(`subcalc-${key}`);
+                const btn = document.getElementById(`subcalc-btn-${key}`);
+                if (panel) panel.classList.toggle('hidden', key !== sub);
+                if (btn) {
+                    btn.className = key === sub
+                        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        : 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0b0e14] text-slate-400 border border-white/10';
+                }
+            });
+        }
+
+        function calculateExactAge() {
+            const dobInput = document.getElementById('calc-dob');
+            if (!dobInput || !dobInput.value) return;
+            const dob = new Date(dobInput.value);
+            const today = new Date();
+            if (dob > today) return;
+
+            let years = today.getFullYear() - dob.getFullYear();
+            let months = today.getMonth() - dob.getMonth();
+            let days = today.getDate() - dob.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            document.getElementById('age-years').textContent = years;
+            document.getElementById('age-months').textContent = months;
+            document.getElementById('age-days').textContent = days;
+
+            const nextBday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+            if (nextBday < today) nextBday.setFullYear(today.getFullYear() + 1);
+            const diffDays = Math.ceil((nextBday - today) / (1000 * 60 * 60 * 24));
+            document.getElementById('age-next-bday').textContent = `🎉 Your next birthday is in ${diffDays} days!`;
+        }
+
+        function calculateBMI() {
+            const w = parseFloat(document.getElementById('bmi-weight')?.value) || 0;
+            const h = (parseFloat(document.getElementById('bmi-height')?.value) || 0) / 100;
+            if (w <= 0 || h <= 0) return;
+
+            const bmi = w / (h * h);
+            document.getElementById('bmi-score').textContent = bmi.toFixed(1);
+            const catEl = document.getElementById('bmi-category');
+            if (bmi < 18.5) {
+                catEl.textContent = 'Underweight';
+                catEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30';
+            } else if (bmi < 25) {
+                catEl.textContent = 'Normal Weight';
+                catEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            } else if (bmi < 30) {
+                catEl.textContent = 'Overweight';
+                catEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+            } else {
+                catEl.textContent = 'Obese';
+                catEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+            }
+        }
+
+        function calculatePercentage() {
+            const x = parseFloat(document.getElementById('pct-x')?.value) || 0;
+            const y = parseFloat(document.getElementById('pct-y')?.value) || 0;
+            const res = (x / 100) * y;
+            const el = document.getElementById('pct-result');
+            if (el) el.textContent = Number.isInteger(res) ? res : res.toFixed(2);
+        }
+
+        // =========================================================================
+        // 17. INITIALIZATION & SCROLL REVEAL OBSERVER
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            applyPinnedOrder();
+            const params = new URLSearchParams(window.location.search);
+            const initialTool = params.get('tool');
+            if (initialTool && document.getElementById(`panel-${initialTool}`)) {
+                switchTool(initialTool, false);
+            } else {
+                updatePinButtonUI();
+            }
+
+            renderFonts();
+            renderNicknames();
+            renderInvoiceItems();
+            generateHashtags();
+            calculateExactAge();
+            calculateBMI();
+            calculatePercentage();
+            updateQRCode();
+            generatePassword();
+            updateColorTool('#f59e0b');
+            updateWordStats();
+            updateWALink();
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
