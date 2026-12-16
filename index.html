@@ -1,5 +1,27 @@
-<title>LorenKit — Free Fast Online Micro-Tools (16+ Browser Utilities)</title>
-    <meta name="description" content="LorenKit free online micro-tools: Compress images, resize photos, merge PDF, download YouTube thumbnails, generate fancy fonts, QR codes, and more locally.">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LorenKit — Free Fast Online Micro-Tools (16+ Browser Utilities)</title>
+    <meta name="description" content="LorenKit free online micro-tools by NEXORA: Compress images, resize photos, merge PDF, download YouTube thumbnails, generate fancy fonts, QR codes, and more locally.">
+    <meta name="keywords" content="free online tools, image compressor, image resizer, image to pdf, youtube thumbnail downloader, qr code generator, fancy fonts, game nickname generator, invoice pdf maker, password generator, json formatter, base64 encoder, lorenkit, nexora">
+    <meta name="author" content="NEXORA">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://lorenskit.vercel.app/">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://lorenskit.vercel.app/">
+    <meta property="og:title" content="LorenKit — Free Fast Online Micro-Tools (16+ Browser Utilities)">
+    <meta property="og:description" content="Compress images, resize photos, merge PDF, download YouTube thumbnails, generate fancy fonts, QR codes, and analyze text directly in your browser.">
+    <meta property="og:site_name" content="LorenKit by NEXORA">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://lorenskit.vercel.app/">
+    <meta name="twitter:title" content="LorenKit — Free Fast Online Micro-Tools">
+    <meta name="twitter:description" content="16+ free client-side browser utilities for creators, gamers, freelancers, and developers.">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +39,69 @@
     
     <!-- jsPDF Library for Client-Side Image to PDF Conversion -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Structured Data (WebApplication & FAQPage JSON-LD Schema) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "LorenKit",
+          "url": "https://lorenskit.vercel.app/",
+          "description": "Free client-side online micro-tools including image compressor, image resizer, image to PDF converter, YouTube thumbnail downloader, QR code maker, fancy font generator, game nickname generator, and invoice PDF maker.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "creator": {
+            "@type": "Organization",
+            "name": "NEXORA"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is LorenKit free and safe to use?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. All 16 micro-tools on LorenKit are completely free and process your images, PDFs, passwords, and text locally inside your browser without uploading files to external servers."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I compress images and convert photos to PDF on LorenKit?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Use the Image Compressor to shrink JPG, PNG, or WebP file size up to 80%, or open Image to PDF to combine multiple photos into an A4 PDF document locally."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does LorenKit include social media and gaming tools?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Creators and gamers can download YouTube thumbnails, create custom QR codes, generate fancy Unicode fonts, build stylish gaming nicknames, and generate viral hashtag sets."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I share a direct link to a specific tool?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Click Share Tool Link inside any tool workspace to copy a direct URL that opens that exact utility automatically."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <style>
         :root {
@@ -40,6 +125,19 @@
         /* Ambient Glowing Background Orb (NEXORA Orange + Gold) */
         .ambient-glow {
             background: radial-gradient(circle at 50% 0%, rgba(255, 138, 0, 0.20) 0%, rgba(255, 214, 0, 0.06) 38%, rgba(11, 18, 32, 0) 75%);
+        }
+
+        /* Primary Amber Gradient Button */
+        .btn-amber-glow {
+            background: linear-gradient(135deg, #FF8A00 0%, #FFD600 100%);
+            color: #0B1220;
+            box-shadow: 0 8px 24px -6px rgba(255, 138, 0, 0.45);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+        }
+        .btn-amber-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -6px rgba(255, 214, 0, 0.55);
+            filter: brightness(1.04);
         }
 
         /* Card Glow & Hover Motion */
@@ -117,6 +215,12 @@
                 <a href="#toolkit-grid" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[#E9EEF5]/80 hover:text-[#FFD600] transition px-3 py-2 rounded-lg hover:bg-white/5">
                     <i class="fa-solid fa-border-all text-[#FF8A00]"></i>
                     <span>All 16 Tools</span>
+                </a>
+                <a href="#about-lorenkit" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[#E9EEF5]/80 hover:text-[#FFD600] transition px-3 py-2 rounded-lg hover:bg-white/5">
+                    <span>About</span>
+                </a>
+                <a href="#seo-faq" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[#E9EEF5]/80 hover:text-[#FFD600] transition px-3 py-2 rounded-lg hover:bg-white/5">
+                    <span>FAQ</span>
                 </a>
 
                 <span class="hidden sm:inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full text-[11px] font-semibold">
@@ -1229,6 +1333,65 @@
                 </div>
             </div>
         </section>
+
+        <!-- About LorenKit Section (SEO & User Guide) -->
+        <section id="about-lorenkit" class="mt-12 loren-card rounded-2xl p-6 sm:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <div class="lg:col-span-2 space-y-3">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">About LorenKit</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Fast, Private Browser Micro-Tools Built by NEXORA</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <strong>LorenKit</strong> is a free web-based utility hub developed under <strong>NEXORA</strong> to help content creators, gamers, online sellers, students, freelancers, and developers finish everyday digital tasks without installing heavy software or waiting for slow server queues.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Whether you need to compress JPG/PNG/WebP images, merge photos into an A4 PDF, grab high-resolution YouTube thumbnails, create custom QR codes, generate strong passwords, format JSON, or create stylish gaming nicknames, every utility runs directly inside your browser on desktop and mobile devices.
+                    </p>
+                </div>
+
+                <div class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4 space-y-2.5 text-xs">
+                    <h3 class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">Why Creators Choose LorenKit</h3>
+                    <p class="text-slate-300"><strong class="text-white">Client-Side Privacy:</strong> Files and inputs stay on your device during processing.</p>
+                    <p class="text-slate-300"><strong class="text-white">16+ Everyday Utilities:</strong> Media, social, gaming, calculation, and developer tools in one tab.</p>
+                    <p class="text-slate-300"><strong class="text-white">Direct Shareable Links:</strong> Every tool supports <code class="text-emerald-400">?tool=...</code> deep links for instant access.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEO FAQ Section -->
+        <section id="seo-faq" class="mt-8 loren-card rounded-2xl p-6 sm:p-8">
+            <div class="mb-6">
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">SEO & Help Center</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Frequently Asked Questions About LorenKit</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Everything you need to know about privacy, speed, and using all 16 browser utilities on LorenKit.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Is LorenKit free and safe to use?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. All 16 micro-tools on LorenKit are completely free and process your images, PDFs, passwords, and text locally inside your browser without uploading files to external servers.</p>
+                </article>
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Can I compress images and convert photos to PDF?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. Use the <strong class="text-amber-400">Image Compressor</strong> to reduce JPG, PNG, or WebP size up to 80%, or open <strong class="text-amber-400">Image to PDF</strong> to combine multiple photos into an A4 PDF document in seconds.</p>
+                </article>
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Does LorenKit include social media & gaming tools?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. Creators and gamers can grab HD YouTube thumbnails, create custom QR codes, generate fancy Unicode fonts, build stylish gaming nicknames, and generate viral hashtag sets.</p>
+                </article>
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Can I share a direct link to a specific tool?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. Click <strong class="text-amber-400">Share Tool Link</strong> inside any tool workspace to copy a direct URL (such as <code class="text-emerald-400">https://lorenskit.vercel.app/?tool=qrcode</code>) that opens that exact utility.</p>
+                </article>
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Does LorenKit work on smartphones and tablets?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. LorenKit is designed with a responsive mobile-first layout so you can compress photos, make QR codes, calculate BMI or age, and copy fancy fonts smoothly on Android and iOS browsers.</p>
+                </article>
+                <article class="bg-[#0b0e14]/80 border border-white/10 rounded-xl p-4">
+                    <h3 class="font-bold text-white mb-1.5">Are there developer and business utilities available?</h3>
+                    <p class="text-slate-400 leading-relaxed">Yes. Freelancers, sellers, and developers can generate itemized PDF invoices, create WhatsApp chat links, generate strong passwords, and format or minify JSON and Base64 strings.</p>
+                </article>
+            </div>
+        </section>
     </main>
 
     <!-- Legal Info Modal (About, Privacy Policy, Terms) -->
@@ -1252,7 +1415,8 @@
                 <span>• &copy; 2026 NEXORA. All rights reserved.</span>
             </div>
             <div class="flex items-center gap-5">
-                <button type="button" onclick="openLegalModal('about')" class="hover:text-[#FFD600] transition">About</button>
+                <a href="#about-lorenkit" class="hover:text-[#FFD600] transition">About</a>
+                <a href="#seo-faq" class="hover:text-[#FFD600] transition">FAQ</a>
                 <button type="button" onclick="openLegalModal('privacy')" class="hover:text-[#FFD600] transition">Privacy Policy</button>
                 <button type="button" onclick="openLegalModal('terms')" class="hover:text-[#FFD600] transition">Terms</button>
             </div>
@@ -2850,4 +3014,4 @@
         });
     </script>
 </body>
-    </html>
+                            </html>
